@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이야스튜디오 콘텐츠 관리</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f13;
+    --surface: #1a1a22;
+    --surface2: #22222e;
+    --border: #2e2e3e;
+    --text: #f0f0f5;
+    --text-muted: #7070a0;
+    --threads: #a78bfa;
+    --insta: #f472b6;
+    --reels: #fb923c;
+    --accent: #34d399;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 28px 32px 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .header-title h1 {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+  }
+
+  .header-title p {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .total-stats {
+    display: flex;
+    gap: 20px;
+  }
+
+  .total-stat {
+    text-align: right;
+  }
+
+  .total-stat .num {
+    font-size: 22px;
+    font-weight: 900;
+  }
+
+  .total-stat .lbl {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 20px 32px 0;
+  }
+
+  .tab {
+    padding: 10px 20px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tab:hover { border-color: #555; color: var(--text); }
+
+  .tab.active-threads { background: var(--threads); border-color: var(--threads); color: #0f0f13; }
+  .tab.active-insta { background: var(--insta); border-color: var(--insta); color: #0f0f13; }
+  .tab.active-reels { background: var(--reels); border-color: var(--reels); color: #0f0f13; }
+
+  /* MAIN */
+  .main { padding: 20px 32px 60px; }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+
+  .stat-card .s-val {
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .stat-card .s-lbl {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .color-threads { color: var(--threads); }
+  .color-insta { color: var(--insta); }
+  .color-reels { color: var(--reels); }
+  .color-accent { color: var(--accent); }
+
+  /* LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .header, .tabs, .main { padding-left: 16px; padding-right: 16px; }
+  }
+
+  /* FORM */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+  }
+
+  .form-card h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .form-group.full { grid-column: 1 / -1; }
+
+  .form-group label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: inherit;
+    outline: none;
+    transition: border 0.2s;
+    width: 100%;
+  }
+
+  .form-group textarea {
+    resize: vertical;
+    min-height: 70px;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .form-group select option { background: var(--surface2); }
+
+  .add-btn {
+    width: 100%;
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  .add-btn:hover { opacity: 0.88; }
+  .add-btn:active { transform: scale(0.98); }
+  .btn-threads { background: var(--threads); color: #0f0f13; }
+  .btn-insta { background: var(--insta); color: #0f0f13; }
+  .btn-reels { background: var(--reels); color: #0f0f13; }
+
+  /* TOP LIST */
+  .top-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+    margin-bottom: 16px;
+  }
+
+  .top-card h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+
+  .top-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .top-item:last-child { border-bottom: none; }
+
+  .rank-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .rank-1 { background: #fbbf24; color: #0f0f13; }
+  .rank-2 { background: #94a3b8; color: #0f0f13; }
+  .rank-3 { background: #c97c4a; color: #0f0f13; }
+
+  .top-content { flex: 1; min-width: 0; }
+
+  .top-subject {
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.5;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .top-memo {
+    font-size: 13px;
+    font-weight: 500;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-score {
+    font-size: 18px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  /* TABLE */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+    overflow-x: auto;
+  }
+
+  .table-card h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .count-badge {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 700px;
+  }
+
+  th {
+    text-align: left;
+    padding: 8px 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  tr:hover td { background: var(--surface2); }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .tag-subject { background: #1e2a4a; color: #7eb3ff; }
+  .tag-target { background: #1e3a2a; color: #6ee7b7; }
+
+  .score-cell {
+    font-weight: 900;
+    font-size: 15px;
+  }
+
+  .score-high { color: var(--accent); }
+  .score-mid { color: #fbbf24; }
+  .score-low { color: var(--text-muted); }
+
+  .memo-cell {
+    color: var(--text-muted);
+    font-size: 12px;
+    max-width: 180px;
+  }
+
+  .link-btn {
+    color: var(--threads);
+    font-size: 12px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .del-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+
+  .del-btn:hover { background: #ff444420; color: #ff6666; }
+
+  /* EMPTY */
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty .e-icon { font-size: 36px; margin-bottom: 10px; }
+  .empty p { font-size: 13px; }
+
+  /* HIDDEN */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* DATA TOOLBAR */
+  .data-toolbar {
+    display: flex;
+    gap: 8px;
+    padding: 14px 32px 0;
+    flex-wrap: wrap;
+  }
+
+  .tool-btn {
+    padding: 8px 16px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .tool-btn.danger:hover { border-color: #ff6666; color: #ff6666; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    width: 90%;
+    max-width: 480px;
+  }
+
+  .modal h3 { font-size: 16px; font-weight: 900; margin-bottom: 8px; }
+  .modal p { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.6; }
+
+  .modal textarea {
+    width: 100%;
+    height: 140px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--text);
+    font-family: monospace;
+    resize: none;
+    outline: none;
+    margin-bottom: 14px;
+  }
+
+  .modal-btns { display: flex; gap: 8px; justify-content: flex-end; }
+
+  .modal-btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    border: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-btn:hover { opacity: 0.85; }
+  .modal-btn.cancel { background: var(--surface2); color: var(--text-muted); }
+  .modal-btn.confirm { background: var(--accent); color: #0f0f13; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">
+    <h1>📱 이야스튜디오 콘텐츠 관리</h1>
+    <p id="today-date"></p>
+  </div>
+  <div class="total-stats">
+    <div class="total-stat">
+      <div class="num color-threads" id="stat-threads-count">0</div>
+      <div class="lbl">스레드</div>
+    </div>
+    <div class="total-stat">
+      <div class="num color-reels" id="stat-reels-count">0</div>
+      <div class="lbl">인스타 릴스</div>
+    </div>
+    <div class="total-stat">
+      <div class="num" style="color:#ff4444" id="stat-youtube-count">0</div>
+      <div class="lbl">유튜브</div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active-threads" onclick="switchTab('threads')">🧵 스레드</button>
+  <button class="tab" onclick="switchTab('reels')">🎬 인스타 릴스</button>
+  <button class="tab" onclick="switchTab('youtube')">▶️ 유튜브</button>
+</div>
+
+<div class="data-toolbar">
+  <button class="tool-btn" onclick="downloadCSV()">📥 CSV 다운로드</button>
+  <button class="tool-btn" onclick="openBackup()">💾 백업하기</button>
+  <button class="tool-btn" onclick="openRestore()">📂 복원하기</button>
+</div>
+
+<!-- BACKUP MODAL -->
+<div class="modal-overlay" id="modal-backup">
+  <div class="modal">
+    <h3>💾 데이터 백업</h3>
+    <p>아래 텍스트를 전체 복사해서 메모장이나 노션 등 안전한 곳에 저장해두세요. 나중에 복원할 때 사용해요.</p>
+    <textarea id="backup-text" readonly></textarea>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeModal('modal-backup')">닫기</button>
+      <button class="modal-btn confirm" onclick="copyBackup()">📋 복사하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESTORE MODAL -->
+<div class="modal-overlay" id="modal-restore">
+  <div class="modal">
+    <h3>📂 데이터 복원</h3>
+    <p>이전에 백업한 텍스트를 아래에 붙여넣고 복원 버튼을 눌러주세요. ⚠️ 현재 데이터가 덮어씌워져요!</p>
+    <textarea id="restore-text" placeholder="백업 텍스트를 여기에 붙여넣어 주세요..."></textarea>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeModal('modal-restore')">취소</button>
+      <button class="modal-btn confirm" onclick="doRestore()">✅ 복원하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- THREADS -->
+  <div class="tab-content active" id="tab-threads">
+    <div class="stats-row">
+      <div class="stat-card"><div class="s-val color-threads" id="t-total">0</div><div class="s-lbl">총 게시물</div></div>
+      <div class="stat-card"><div class="s-val color-accent" id="t-avg-score">-</div><div class="s-lbl">평균 성과</div></div>
+      <div class="stat-card"><div class="s-val color-threads" id="t-avg-reach">0</div><div class="s-lbl">평균 조회수</div></div>
+      <div class="stat-card"><div class="s-val" id="t-best-subject">-</div><div class="s-lbl">최고 주제</div></div>
+    </div>
+    <div class="layout">
+      <div>
+        <div class="top-card">
+          <h3>🏆 성과 TOP 3</h3>
+          <div id="t-top3"><div class="empty"><div class="e-icon">📭</div><p>데이터를 추가하면 TOP3가 나와요</p></div></div>
+        </div>
+        <div class="table-card">
+          <h3>전체 기록 <span class="count-badge" id="t-count-badge">0개</span></h3>
+          <div id="t-table"><div class="empty"><div class="e-icon">✏️</div><p>첫 번째 스레드를 추가해봐요!</p></div></div>
+        </div>
+      </div>
+      <div class="form-card">
+        <h3><span style="color:var(--threads)">🧵</span> 스레드 추가</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>날짜</label>
+            <input type="date" id="t-date">
+          </div>
+          <div class="form-group">
+            <label>주제/카테고리</label>
+            <select id="t-subject">
+              <option>프로필중요성</option>
+              <option>콘텐츠구조</option>
+              <option>자기소개스토리텔링</option>
+              <option>마케팅팁</option>
+              <option>트렌드</option>
+              <option>기타</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>타겟</label>
+            <select id="t-target">
+              <option>자영업자</option>
+              <option>전체</option>
+              <option>마케터</option>
+              <option>창업자</option>
+              <option>직장인</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>조회수</label>
+            <input type="number" id="t-reach" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label>평균 대비 성과</label>
+            <input type="number" step="0.01" id="t-score" placeholder="예: 3.45">
+          </div>
+          <div class="form-group">
+            <label>본문 링크</label>
+            <input type="url" id="t-link" placeholder="https://...">
+          </div>
+          <div class="form-group full">
+            <label>한 줄 메모</label>
+            <textarea id="t-memo" placeholder="이 글의 포인트나 반응 느낌을 적어요"></textarea>
+          </div>
+        </div>
+        <button class="add-btn btn-threads" onclick="addPost('threads')">+ 스레드 추가</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- YOUTUBE -->
+  <div class="tab-content" id="tab-youtube">
+    <div class="stats-row">
+      <div class="stat-card"><div class="s-val" style="color:#ff4444" id="y-total">0</div><div class="s-lbl">총 영상</div></div>
+      <div class="stat-card"><div class="s-val color-accent" id="y-avg-views">0</div><div class="s-lbl">평균 조회수</div></div>
+      <div class="stat-card"><div class="s-val" style="color:#ff4444" id="y-avg-likes">0</div><div class="s-lbl">평균 좋아요</div></div>
+      <div class="stat-card"><div class="s-val color-accent" id="y-avg-rate">0%</div><div class="s-lbl">평균 참여율</div></div>
+    </div>
+    <div class="layout">
+      <div>
+        <div class="top-card">
+          <h3>🏆 참여율 TOP 3</h3>
+          <div id="y-top3"><div class="empty"><div class="e-icon">📭</div><p>유튜브 영상을 추가하면 TOP3가 나와요</p></div></div>
+        </div>
+        <div class="table-card">
+          <h3>전체 기록 <span class="count-badge" id="y-count-badge">0개</span></h3>
+          <div id="y-table"><div class="empty"><div class="e-icon">▶️</div><p>첫 번째 유튜브 영상을 추가해봐요!</p></div></div>
+        </div>
+      </div>
+      <div class="form-card">
+        <h3><span style="color:#ff4444">▶️</span> 유튜브 영상 추가</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>날짜</label>
+            <input type="date" id="y-date">
+          </div>
+          <div class="form-group">
+            <label>주제/카테고리</label>
+            <select id="y-subject">
+              <option>마케팅팁</option>
+              <option>브이로그</option>
+              <option>튜토리얼</option>
+              <option>트렌드</option>
+              <option>일상</option>
+              <option>기타</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>타겟</label>
+            <select id="y-target">
+              <option>자영업자</option>
+              <option>전체</option>
+              <option>마케터</option>
+              <option>창업자</option>
+              <option>직장인</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>조회수</label>
+            <input type="number" id="y-reach" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label>좋아요</label>
+            <input type="number" id="y-likes" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label>댓글</label>
+            <input type="number" id="y-comments" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label>구독자 증가</label>
+            <input type="number" id="y-subs" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label>영상 링크</label>
+            <input type="url" id="y-link" placeholder="https://youtube.com/...">
+          </div>
+          <div class="form-group full">
+            <label>한 줄 메모</label>
+            <textarea id="y-memo" placeholder="이 영상의 포인트나 반응 느낌을 적어요"></textarea>
+          </div>
+        </div>
+        <button class="add-btn" style="background:#ff4444;color:white" onclick="addPost('youtube')">+ 유튜브 영상 추가</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REELS -->
+  <div class="tab-content" id="tab-reels">
+    <div class="stats-row">
+      <div class="stat-card"><div class="s-val color-reels" id="r-total">0</div><div class="s-lbl">총 릴스</div></div>
+      <div class="stat-card"><div class="s-val color-accent" id="r-avg-likes">0</div><div class="s-lbl">평균 좋아요</div></div>
+      <div class="stat-card"><div class="s-val color-reels" id="r-avg-saves">0</div><div class="s-lbl">평균 저장</div></div>
+      <div class="stat-card"><div class="s-val color-accent" id="r-avg-rate">0%</div><div class="s-lbl">평균 참여율</div></div>
+    </div>
+    <div class="layout">
+      <div>
+        <div class="top-card">
+          <h3>🏆 참여율 TOP 3</h3>
+          <div id="r-top3"><div class="empty"><div class="e-icon">📭</div><p>데이터를 추가하면 TOP3가 나와요</p></div></div>
+        </div>
+        <div class="table-card">
+          <h3>전체 기록 <span class="count-badge" id="r-count-badge">0개</span></h3>
+          <div id="r-table"><div class="empty"><div class="e-icon">✏️</div><p>첫 번째 릴스를 추가해봐요!</p></div></div>
+        </div>
+      </div>
+      <div class="form-card">
+        <h3><span style="color:var(--reels)">🎬</span> 릴스 추가</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>날짜</label>
+            <input type="date" id="r-date">
+          </div>
+          <div class="form-group">
+            <label>주제/카테고리</label>
+            <select id="r-subject">
+              <option>프로필중요성</option>
+              <option>콘텐츠구조</option>
+              <option>마케팅팁</option>
+              <option>트렌드</option>
+              <option>일상</option>
+              <option>기타</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>타겟</label>
+            <select id="r-target">
+              <option>자영업자</option>
+              <option>전체</option>
+              <option>마케터</option>
+              <option>창업자</option>
+              <option>직장인</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>조회수/도달</label>
+            <input type="number" id="r-reach" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label>좋아요</label>
+            <input type="number" id="r-likes" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label>저장</label>
+            <input type="number" id="r-saves" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label>댓글</label>
+            <input type="number" id="r-comments" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label>본문 링크</label>
+            <input type="url" id="r-link" placeholder="https://...">
+          </div>
+          <div class="form-group full">
+            <label>한 줄 메모</label>
+            <textarea id="r-memo" placeholder="이 릴스의 포인트나 반응 느낌을 적어요"></textarea>
+          </div>
+        </div>
+        <button class="add-btn btn-reels" onclick="addPost('reels')">+ 릴스 추가</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // 오늘 날짜
+  const today = new Date();
+  document.getElementById('today-date').textContent = today.toLocaleDateString('ko-KR', { year:'numeric', month:'long', day:'numeric', weekday:'long' });
+  ['t-date','i-date','r-date'].forEach(id => {
+    document.getElementById(id).value = today.toISOString().split('T')[0];
+  });
+
+  // 데이터 (localStorage로 저장)
+  function loadData(key) {
+    try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; }
+  }
+  function saveData(key, data) {
+    localStorage.setItem(key, JSON.stringify(data));
+  }
+
+  let data = {
+    threads: loadData('cm_threads'),
+    reels: loadData('cm_reels'),
+    youtube: loadData('cm_youtube'),
+  };
+
+  // 탭 전환
+  let currentTab = 'threads';
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    const tabMap = { threads: 0, reels: 1, youtube: 2 };
+    document.querySelectorAll('.tab').forEach((el, i) => {
+      el.className = 'tab';
+      if (i === tabMap[tab]) {
+        if (tab === 'threads') el.classList.add('active-threads');
+        else if (tab === 'reels') el.classList.add('active-reels');
+        else el.style.cssText = 'background:#ff4444;border-color:#ff4444;color:white';
+      } else { el.style.cssText = ''; }
+    });
+    render(tab);
+  }
+
+  // 추가
+  function addPost(type) {
+    const p = type === 'threads' ? 't' : type === 'reels' ? 'r' : 'y';
+    const date = document.getElementById(p+'-date').value;
+    const subject = document.getElementById(p+'-subject').value;
+    const target = document.getElementById(p+'-target').value;
+    const reach = parseInt(document.getElementById(p+'-reach').value) || 0;
+    const memo = document.getElementById(p+'-memo').value;
+    const link = document.getElementById(p+'-link').value;
+
+    if (!date) { alert('날짜를 입력해주세요!'); return; }
+
+    let entry = { id: Date.now(), date, subject, target, reach, memo, link };
+
+    if (type === 'threads') {
+      const score = parseFloat(document.getElementById('t-score').value) || 0;
+      entry.score = score;
+    } else if (type === 'youtube') {
+      const likes = parseInt(document.getElementById('y-likes').value) || 0;
+      const comments = parseInt(document.getElementById('y-comments').value) || 0;
+      const subs = parseInt(document.getElementById('y-subs').value) || 0;
+      entry.likes = likes;
+      entry.comments = comments;
+      entry.subs = subs;
+      entry.rate = reach > 0 ? parseFloat(((likes+comments)/reach*100).toFixed(2)) : 0;
+    } else {
+      const likes = parseInt(document.getElementById(p+'-likes').value) || 0;
+      const saves = parseInt(document.getElementById(p+'-saves').value) || 0;
+      const comments = parseInt(document.getElementById(p+'-comments').value) || 0;
+      entry.likes = likes;
+      entry.saves = saves;
+      entry.comments = comments;
+      entry.rate = reach > 0 ? parseFloat(((likes+saves+comments)/reach*100).toFixed(2)) : 0;
+    }
+
+    data[type].unshift(entry);
+    saveData('cm_' + type, data[type]);
+    clearForm(p, type);
+    render(type);
+    updateHeaderCounts();
+  }
+
+  function clearForm(p, type) {
+    document.getElementById(p+'-reach').value = '';
+    document.getElementById(p+'-memo').value = '';
+    document.getElementById(p+'-link').value = '';
+    if (type === 'threads') { document.getElementById('t-score').value = ''; }
+    else if (type === 'youtube') {
+      document.getElementById('y-likes').value = '';
+      document.getElementById('y-comments').value = '';
+      document.getElementById('y-subs').value = '';
+    } else {
+      document.getElementById(p+'-likes').value = '';
+      document.getElementById(p+'-saves').value = '';
+      document.getElementById(p+'-comments').value = '';
+    }
+  }
+
+  // 삭제
+  function deletePost(type, id) {
+    if (!confirm('삭제할까요?')) return;
+    data[type] = data[type].filter(p => p.id !== id);
+    saveData('cm_' + type, data[type]);
+    render(type);
+    updateHeaderCounts();
+  }
+
+  // 헤더 카운트
+  function updateHeaderCounts() {
+    document.getElementById('stat-threads-count').textContent = data.threads.length;
+    document.getElementById('stat-reels-count').textContent = data.reels.length;
+    document.getElementById('stat-youtube-count').textContent = data.youtube.length;
+  }
+
+  // 렌더
+  function render(type) {
+    if (type === 'threads') renderThreads();
+    else if (type === 'reels') renderReels();
+    else renderYoutube();
+  }
+
+  function renderThreads() {
+    const posts = data.threads;
+    document.getElementById('t-total').textContent = posts.length;
+
+    if (posts.length === 0) {
+      document.getElementById('t-avg-score').textContent = '-';
+      document.getElementById('t-avg-reach').textContent = '0';
+      document.getElementById('t-best-subject').textContent = '-';
+      document.getElementById('t-top3').innerHTML = '<div class="empty"><div class="e-icon">📭</div><p>데이터를 추가하면 TOP3가 나와요</p></div>';
+      document.getElementById('t-table').innerHTML = '<div class="empty"><div class="e-icon">✏️</div><p>첫 번째 스레드를 추가해봐요!</p></div>';
+      document.getElementById('t-count-badge').textContent = '0개';
+      return;
+    }
+
+    const avgScore = (posts.reduce((s,p) => s + p.score, 0) / posts.length).toFixed(2);
+    const avgReach = Math.round(posts.reduce((s,p) => s + p.reach, 0) / posts.length);
+    document.getElementById('t-avg-score').textContent = avgScore;
+    document.getElementById('t-avg-reach').textContent = avgReach.toLocaleString();
+
+    // 최고 주제
+    const subjectMap = {};
+    posts.forEach(p => { subjectMap[p.subject] = (subjectMap[p.subject]||[]).concat(p.score); });
+    let bestSubject = '-', bestAvg = -1;
+    Object.entries(subjectMap).forEach(([s, scores]) => {
+      const avg = scores.reduce((a,b)=>a+b,0)/scores.length;
+      if (avg > bestAvg) { bestAvg = avg; bestSubject = s; }
+    });
+    document.getElementById('t-best-subject').textContent = bestSubject;
+
+    // TOP3
+    const sorted = [...posts].sort((a,b) => b.score - a.score);
+    const medals = ['rank-1','rank-2','rank-3'];
+    const medalNum = ['1','2','3'];
+    document.getElementById('t-top3').innerHTML = sorted.slice(0,3).map((p,i) => `
+      <div class="top-item">
+        <div class="rank-badge ${medals[i]}">${medalNum[i]}</div>
+        <div class="top-content">
+          <div class="top-subject">${p.subject} · ${p.target}</div>
+          <div class="top-memo">${p.memo || p.date}</div>
+        </div>
+        <div class="top-score color-accent">${p.score}</div>
+      </div>
+    `).join('');
+
+    // 테이블
+    document.getElementById('t-count-badge').textContent = posts.length + '개';
+    document.getElementById('t-table').innerHTML = `
+      <table>
+        <thead><tr><th>날짜</th><th>주제</th><th>타겟</th><th>조회수</th><th>성과</th><th>메모</th><th>링크</th><th></th></tr></thead>
+        <tbody>${posts.map(p => `
+          <tr>
+            <td>${p.date}</td>
+            <td><span class="tag tag-subject">${p.subject}</span></td>
+            <td><span class="tag tag-target">${p.target}</span></td>
+            <td>${p.reach.toLocaleString()}</td>
+            <td class="score-cell ${p.score >= 2 ? 'score-high' : p.score >= 1 ? 'score-mid' : 'score-low'}">${p.score}</td>
+            <td class="memo-cell">${p.memo || '-'}</td>
+            <td>${p.link ? `<a href="${p.link}" target="_blank" class="link-btn">🔗 보기</a>` : '-'}</td>
+            <td><button class="del-btn" onclick="deletePost('threads', ${p.id})">✕</button></td>
+          </tr>
+        `).join('')}</tbody>
+      </table>`;
+  }
+
+  function renderReels() {
+    const posts = data.reels;
+    const p = 'r';
+    document.getElementById(p+'-total').textContent = posts.length;
+
+    if (posts.length === 0) {
+      document.getElementById(p+'-avg-likes').textContent = '0';
+      document.getElementById(p+'-avg-saves').textContent = '0';
+      document.getElementById(p+'-avg-rate').textContent = '0%';
+      document.getElementById(p+'-top3').innerHTML = '<div class="empty"><div class="e-icon">📭</div><p>데이터를 추가하면 TOP3가 나와요</p></div>';
+      document.getElementById(p+'-table').innerHTML = '<div class="empty"><div class="e-icon">✏️</div><p>첫 번째 릴스를 추가해봐요!</p></div>';
+      document.getElementById(p+'-count-badge').textContent = '0개';
+      return;
+    }
+
+    document.getElementById(p+'-avg-likes').textContent = Math.round(posts.reduce((s,x)=>s+x.likes,0)/posts.length).toLocaleString();
+    document.getElementById(p+'-avg-saves').textContent = Math.round(posts.reduce((s,x)=>s+x.saves,0)/posts.length).toLocaleString();
+    document.getElementById(p+'-avg-rate').textContent = (posts.reduce((s,x)=>s+x.rate,0)/posts.length).toFixed(2) + '%';
+
+    const sorted = [...posts].sort((a,b) => b.rate - a.rate);
+    const medals = ['rank-1','rank-2','rank-3'];
+    document.getElementById(p+'-top3').innerHTML = sorted.slice(0,3).map((x,i) => `
+      <div class="top-item">
+        <div class="rank-badge ${medals[i]}">${i+1}</div>
+        <div class="top-content">
+          <div class="top-subject">${x.subject} · ${x.target}</div>
+          <div class="top-memo">${x.memo || x.date}</div>
+        </div>
+        <div class="top-score color-accent">${x.rate}%</div>
+      </div>
+    `).join('');
+
+    document.getElementById(p+'-count-badge').textContent = posts.length + '개';
+    document.getElementById(p+'-table').innerHTML = `
+      <table>
+        <thead><tr><th>날짜</th><th>주제</th><th>타겟</th><th>조회수</th><th>좋아요</th><th>저장</th><th>댓글</th><th>참여율</th><th>메모</th><th>링크</th><th></th></tr></thead>
+        <tbody>${posts.map(x => `
+          <tr>
+            <td>${x.date}</td>
+            <td><span class="tag tag-subject">${x.subject}</span></td>
+            <td><span class="tag tag-target">${x.target}</span></td>
+            <td>${x.reach.toLocaleString()}</td>
+            <td>${x.likes.toLocaleString()}</td>
+            <td>${x.saves.toLocaleString()}</td>
+            <td>${x.comments.toLocaleString()}</td>
+            <td class="score-cell ${x.rate >= 5 ? 'score-high' : x.rate >= 3 ? 'score-mid' : 'score-low'}">${x.rate}%</td>
+            <td class="memo-cell">${x.memo || '-'}</td>
+            <td>${x.link ? `<a href="${x.link}" target="_blank" class="link-btn">🔗 보기</a>` : '-'}</td>
+            <td><button class="del-btn" onclick="deletePost('reels', ${x.id})">✕</button></td>
+          </tr>
+        `).join('')}</tbody>
+      </table>`;
+  }
+
+  function renderYoutube() {
+    const posts = data.youtube;
+    document.getElementById('y-total').textContent = posts.length;
+
+    if (posts.length === 0) {
+      document.getElementById('y-avg-views').textContent = '0';
+      document.getElementById('y-avg-likes').textContent = '0';
+      document.getElementById('y-avg-rate').textContent = '0%';
+      document.getElementById('y-top3').innerHTML = '<div class="empty"><div class="e-icon">📭</div><p>유튜브 영상을 추가하면 TOP3가 나와요</p></div>';
+      document.getElementById('y-table').innerHTML = '<div class="empty"><div class="e-icon">▶️</div><p>첫 번째 유튜브 영상을 추가해봐요!</p></div>';
+      document.getElementById('y-count-badge').textContent = '0개';
+      return;
+    }
+
+    document.getElementById('y-avg-views').textContent = Math.round(posts.reduce((s,x)=>s+x.reach,0)/posts.length).toLocaleString();
+    document.getElementById('y-avg-likes').textContent = Math.round(posts.reduce((s,x)=>s+x.likes,0)/posts.length).toLocaleString();
+    document.getElementById('y-avg-rate').textContent = (posts.reduce((s,x)=>s+x.rate,0)/posts.length).toFixed(2) + '%';
+
+    const sorted = [...posts].sort((a,b) => b.rate - a.rate);
+    const medals = ['rank-1','rank-2','rank-3'];
+    document.getElementById('y-top3').innerHTML = sorted.slice(0,3).map((x,i) => `
+      <div class="top-item">
+        <div class="rank-badge ${medals[i]}">${i+1}</div>
+        <div class="top-content">
+          <div class="top-subject">${x.subject} · ${x.target}</div>
+          <div class="top-memo">${x.memo || x.date}</div>
+        </div>
+        <div class="top-score" style="color:#ff4444">${x.rate}%</div>
+      </div>
+    `).join('');
+
+    document.getElementById('y-count-badge').textContent = posts.length + '개';
+    document.getElementById('y-table').innerHTML = `
+      <table>
+        <thead><tr><th>날짜</th><th>주제</th><th>타겟</th><th>조회수</th><th>좋아요</th><th>댓글</th><th>구독자↑</th><th>참여율</th><th>메모</th><th>링크</th><th></th></tr></thead>
+        <tbody>${posts.map(x => `
+          <tr>
+            <td>${x.date}</td>
+            <td><span class="tag tag-subject">${x.subject}</span></td>
+            <td><span class="tag tag-target">${x.target}</span></td>
+            <td>${x.reach.toLocaleString()}</td>
+            <td>${x.likes.toLocaleString()}</td>
+            <td>${x.comments.toLocaleString()}</td>
+            <td>${(x.subs||0).toLocaleString()}</td>
+            <td class="score-cell ${x.rate >= 5 ? 'score-high' : x.rate >= 3 ? 'score-mid' : 'score-low'}">${x.rate}%</td>
+            <td class="memo-cell">${x.memo || '-'}</td>
+            <td>${x.link ? `<a href="${x.link}" target="_blank" class="link-btn">🔗 보기</a>` : '-'}</td>
+            <td><button class="del-btn" onclick="deletePost('youtube', ${x.id})">✕</button></td>
+          </tr>
+        `).join('')}</tbody>
+      </table>`;
+  }
+
+  function downloadCSV() {
+    const tab = currentTab;
+    const posts = data[tab];
+    if (posts.length === 0) { alert('데이터가 없어요!'); return; }
+
+    let headers, rows;
+    if (tab === 'threads') {
+      headers = ['날짜','주제','타겟','조회수','평균대비성과','한줄메모','링크'];
+      rows = posts.map(p => [p.date, p.subject, p.target, p.reach, p.score, p.memo, p.link]);
+    } else if (tab === 'youtube') {
+      headers = ['날짜','주제','타겟','조회수','좋아요','댓글','구독자증가','참여율','한줄메모','링크'];
+      rows = posts.map(p => [p.date, p.subject, p.target, p.reach, p.likes, p.comments, p.subs||0, p.rate+'%', p.memo, p.link]);
+    } else {
+      headers = ['날짜','주제','타겟','조회수','좋아요','저장','댓글','참여율','한줄메모','링크'];
+      rows = posts.map(p => [p.date, p.subject, p.target, p.reach, p.likes, p.saves, p.comments, p.rate+'%', p.memo, p.link]);
+    }
+
+    const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${(v||'').toString().replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `이야스튜디오_${tab}_${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // 백업
+  function openBackup() {
+    const allData = { threads: data.threads, reels: data.reels, youtube: data.youtube, backup_date: new Date().toISOString() };
+    document.getElementById('backup-text').value = JSON.stringify(allData);
+    document.getElementById('modal-backup').classList.add('open');
+  }
+
+  function copyBackup() {
+    const txt = document.getElementById('backup-text');
+    txt.select();
+    document.execCommand('copy');
+    alert('복사됐어요! 안전한 곳에 붙여넣기 해서 보관해주세요 😄');
+  }
+
+  // 복원
+  function openRestore() {
+    document.getElementById('restore-text').value = '';
+    document.getElementById('modal-restore').classList.add('open');
+  }
+
+  function doRestore() {
+    const txt = document.getElementById('restore-text').value.trim();
+    if (!txt) { alert('백업 텍스트를 붙여넣어 주세요!'); return; }
+    try {
+      const parsed = JSON.parse(txt);
+      if (!parsed.threads || !parsed.reels) throw new Error();
+      data.threads = parsed.threads;
+      data.reels = parsed.reels;
+      data.youtube = parsed.youtube || [];
+      saveData('cm_threads', data.threads);
+      saveData('cm_reels', data.reels);
+      saveData('cm_youtube', data.youtube);
+      closeModal('modal-restore');
+      updateHeaderCounts();
+      render(currentTab);
+      alert('✅ 복원 완료! 데이터가 돌아왔어요 😄');
+    } catch {
+      alert('❌ 올바른 백업 텍스트가 아니에요. 다시 확인해주세요!');
+    }
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  // 초기화
+  updateHeaderCounts();
+  render('threads');
+</script>
+</body>
+</html>
